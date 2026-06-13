@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { JobTable } from '@/components/jobs/job-table';
 import { JobFilters } from '@/components/jobs/job-filters';
+import { JobWithScore } from '@/types/jobs';
 
 export default async function JobsPage({
     searchParams,
@@ -42,7 +43,7 @@ export default async function JobsPage({
         console.error('Error fetching jobs:', error);
     }
 
-    let filteredJobs = (jobs || []).map((job: any) => ({
+    let filteredJobs = (jobs || []).map((job: JobWithScore) => ({
         ...job,
         job_score: job.job_scores?.overall_score ?? null,
     }));
@@ -50,14 +51,14 @@ export default async function JobsPage({
     if (minScore && minScore !== 'any' && minScore !== '') {
         const minScoreNum = parseInt(minScore, 10);
         filteredJobs = filteredJobs.filter(
-            (job: any) => job.job_score !== null && job.job_score >= minScoreNum
+            (job: JobWithScore) => job.job_score !== null && job.job_score >= minScoreNum
         );
     }
 
     if (search && search.trim() !== '') {
         const searchLower = search.toLowerCase();
         filteredJobs = filteredJobs.filter(
-            (job: any) =>
+            (job: JobWithScore) =>
                 job.company_name?.toLowerCase().includes(searchLower) ||
                 job.job_title?.toLowerCase().includes(searchLower) ||
                 job.location?.toLowerCase().includes(searchLower)
