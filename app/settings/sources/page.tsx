@@ -54,7 +54,7 @@ export default function SourcesPage() {
 
   const handleAddGreenhouse = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!greenhouseData.boardToken || !greenhouseData.name) {
+    if (!greenhouseData.boardToken.trim() || !greenhouseData.name.trim()) {
       toast({ title: 'Error', description: 'Please fill in all fields', variant: 'destructive' });
       return;
     }
@@ -86,7 +86,7 @@ export default function SourcesPage() {
 
   const handleAddLever = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!leverData.boardName || !leverData.name) {
+    if (!leverData.boardName.trim() || !leverData.name.trim()) {
       toast({ title: 'Error', description: 'Please fill in all fields', variant: 'destructive' });
       return;
     }

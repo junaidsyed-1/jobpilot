@@ -35,6 +35,7 @@ export function SourceCard({
 }: SourceCardProps) {
   const { toast } = useToast();
   const [isToggling, setIsToggling] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const handleToggle = async (checked: boolean) => {
     setIsToggling(true);
@@ -58,7 +59,8 @@ export function SourceCard({
         });
         onToggle?.(checked);
       }
-    } catch {
+    } catch (err) {
+      console.error('Failed to update source:', err);
       toast({
         title: 'Error',
         description: 'Failed to update source',
@@ -71,6 +73,7 @@ export function SourceCard({
   const handleDelete = async () => {
     if (!confirm('Are you sure you want to delete this source?')) return;
 
+    setIsDeleting(true);
     try {
       const supabase = createClient();
       const { error } = await supabase.from('job_sources').delete().eq('id', id);
@@ -88,12 +91,15 @@ export function SourceCard({
         });
         onDelete?.();
       }
-    } catch {
+    } catch (err) {
+      console.error('Failed to delete source:', err);
       toast({
         title: 'Error',
         description: 'Failed to delete source',
         variant: 'destructive',
       });
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -142,10 +148,11 @@ export function SourceCard({
                 variant="ghost"
                 size="sm"
                 onClick={handleDelete}
+                disabled={isDeleting}
                 className="gap-1.5 text-destructive hover:text-destructive hover:bg-destructive/10"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                Delete
+                {isDeleting ? 'Deleting...' : 'Delete'}
               </Button>
             )}
           </div>
