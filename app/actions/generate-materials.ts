@@ -113,7 +113,7 @@ export async function generateMaterials(jobId: string): Promise<GenerateMaterial
 
         const { error: updateError } = await supabase
             .from('jobs')
-            .update({ job_status: 'ready_for_manual_apply' as any })
+            .update({ job_status: 'ready_for_manual_apply' })
             .eq('id', jobId);
 
         if (updateError) {

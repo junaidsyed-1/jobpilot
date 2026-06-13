@@ -1,6 +1,6 @@
 export type RemotePreference = 'onsite' | 'hybrid' | 'remote' | 'flexible';
 export type JobSourceType = 'linkedin' | 'indeed' | 'glassdoor' | 'company_website' | 'referral' | 'other';
-export type JobStatus = 'active' | 'closed' | 'draft' | 'archived';
+export type JobStatus = 'active' | 'closed' | 'draft' | 'archived' | 'scored' | 'resume_tailored' | 'ready_for_manual_apply' | 'applied' | 'rejected' | 'interviewing' | 'offer' | 'declined';
 export type ApplicationPriority = 'low' | 'medium' | 'high' | 'critical';
 export type ApplicationStatus = 'wishlist' | 'applied' | 'screening' | 'interview' | 'offer' | 'rejected' | 'withdrawn' | 'accepted' | 'declined';
 export type EventType = 'status_change' | 'interview_scheduled' | 'interview_completed' | 'note_added' | 'email_sent' | 'document_uploaded' | 'offer_received' | 'rejection_received';

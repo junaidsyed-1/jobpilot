@@ -92,7 +92,7 @@ export async function tailorResume(jobId: string): Promise<TailorResumeResult> {
 
         const { error: updateError } = await supabase
             .from('jobs')
-            .update({ job_status: 'resume_tailored' as any })
+            .update({ job_status: 'resume_tailored' })
             .eq('id', jobId);
 
         if (updateError) {
