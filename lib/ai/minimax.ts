@@ -25,30 +25,48 @@ interface MinimaxResponse {
 }
 
 async function callMinimaxAPI(config: MinimaxConfig, prompt: string): Promise<string> {
-    const response = await fetch('https://api.minimax.chat/v1/text/chatcompletion_pro', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${config.apiKey}`,
-        },
-        body: JSON.stringify({
-            model: 'MiniMax-Text-01',
-            messages: [
-                {
-                    role: 'user',
-                    content: prompt,
-                },
-            ],
-            stream: false,
-        }),
-    });
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 30000);
 
-    if (!response.ok) {
-        throw new Error(`Minimax API error: ${response.status} ${response.statusText}`);
+    try {
+        const response = await fetch('https://api.minimax.chat/v1/text/chatcompletion_pro', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${config.apiKey}`,
+            },
+            body: JSON.stringify({
+                model: 'MiniMax-Text-01',
+                messages: [
+                    {
+                        role: 'user',
+                        content: prompt,
+                    },
+                ],
+                stream: false,
+            }),
+            signal: controller.signal,
+        });
+
+        clearTimeout(timeoutId);
+
+        if (!response.ok) {
+            throw new Error(`Minimax API error: ${response.status} ${response.statusText}`);
+        }
+
+        const data: MinimaxResponse = await response.json();
+        const content = data.choices[0]?.message?.content;
+        if (!content) {
+            throw new Error('Empty response content from Minimax API');
+        }
+        return content;
+    } catch (error) {
+        clearTimeout(timeoutId);
+        if (error instanceof Error && error.name === 'AbortError') {
+            throw new Error('Minimax API request timed out after 30 seconds');
+        }
+        throw error;
     }
-
-    const data: MinimaxResponse = await response.json();
-    return data.choices[0]?.message?.content || '';
 }
 
 function buildScoreJobPrompt(input: ScoreJobInput): string {
@@ -142,11 +160,19 @@ Return a JSON object with:
 }
 
 function parseJSONResponse<T>(content: string): T {
-    const jsonMatch = content.match(/\{[\s\S]*\}/);
-    if (jsonMatch) {
-        return JSON.parse(jsonMatch[0]) as T;
+    if (!content || typeof content !== 'string' || content.trim() === '') {
+        throw new Error('Invalid response: content is empty or not a string');
     }
-    throw new Error('Failed to parse JSON from response');
+    const trimmed = content.trim();
+    const jsonMatch = trimmed.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+        try {
+            return JSON.parse(jsonMatch[0]) as T;
+        } catch {
+            throw new Error('Failed to parse JSON from response');
+        }
+    }
+    throw new Error('Failed to extract JSON object from response');
 }
 
 export function createMinimaxProvider(config: MinimaxConfig): AIProvider {

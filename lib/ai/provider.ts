@@ -23,21 +23,37 @@ export function getAIProvider(): AIProvider {
 }
 
 export async function scoreJob(input: Parameters<AIProvider['scoreJob']>[0]): Promise<ReturnType<AIProvider['scoreJob']>> {
-    const provider = getAIProvider();
-    return provider.scoreJob(input);
+    try {
+        const provider = getAIProvider();
+        return await provider.scoreJob(input);
+    } catch (error) {
+        throw new Error(`scoreJob failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
 }
 
 export async function tailorResume(input: Parameters<AIProvider['tailorResume']>[0]): Promise<ReturnType<AIProvider['tailorResume']>> {
-    const provider = getAIProvider();
-    return provider.tailorResume(input);
+    try {
+        const provider = getAIProvider();
+        return await provider.tailorResume(input);
+    } catch (error) {
+        throw new Error(`tailorResume failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
 }
 
 export async function generateCoverLetter(input: Parameters<AIProvider['generateCoverLetter']>[0]): Promise<ReturnType<AIProvider['generateCoverLetter']>> {
-    const provider = getAIProvider();
-    return provider.generateCoverLetter(input);
+    try {
+        const provider = getAIProvider();
+        return await provider.generateCoverLetter(input);
+    } catch (error) {
+        throw new Error(`generateCoverLetter failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
 }
 
 export async function generateApplicationMaterials(input: Parameters<AIProvider['generateApplicationMaterials']>[0]): Promise<ReturnType<AIProvider['generateApplicationMaterials']>> {
-    const provider = getAIProvider();
-    return provider.generateApplicationMaterials(input);
+    try {
+        const provider = getAIProvider();
+        return await provider.generateApplicationMaterials(input);
+    } catch (error) {
+        throw new Error(`generateApplicationMaterials failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
 }
