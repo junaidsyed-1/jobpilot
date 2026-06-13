@@ -17,7 +17,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
   const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
-  const [formData, setFormData] = useState<ProfileInput>(initialData || {});
+  const [formData, setFormData] = useState<ProfileInput>(initialData || { target_roles: [], preferred_locations: [] });
   const [targetRoleInput, setTargetRoleInput] = useState('');
   const [preferredLocationInput, setPreferredLocationInput] = useState('');
 
@@ -47,7 +47,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
     e.preventDefault();
     setIsLoading(true);
     const validation = profileSchema.safeParse(formData);
-    if (!validation.success) { toast({ title: 'Validation Error', description: 'Please check your inputs', variant: 'destructive' }); setIsLoading(false); return; }
+    if (!validation.success) { const errors = validation.error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', '); toast({ title: 'Validation Error', description: errors || 'Please check your inputs', variant: 'destructive' }); setIsLoading(false); return; }
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setIsLoading(false); return; }
@@ -79,14 +79,14 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
         <Label>Target Roles</Label>
         <div className="flex gap-2"><Input placeholder="Add a target role..." value={targetRoleInput} onChange={(e) => setTargetRoleInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTargetRole(); } }} /><Button type="button" variant="secondary" onClick={addTargetRole}>Add</Button></div>
         <div className="flex flex-wrap gap-2 mt-2">
-          {formData.target_roles?.map((role) => (<Badge key={role} variant="outline" className="gap-1 pr-1">{role}<button type="button" onClick={() => removeTargetRole(role)} className="ml-1 hover:text-destructive"><X className="w-3 h-3" /></button></Badge>))}
+          {formData.target_roles?.map((role) => (<Badge key={role} variant="outline" className="gap-1 pr-1">{role}<button type="button" onClick={() => removeTargetRole(role)} aria-label={`Remove ${role}`} className="ml-1 hover:text-destructive"><X className="w-3 h-3" /></button></Badge>))}
         </div>
       </div>
       <div className="space-y-2">
         <Label>Preferred Locations</Label>
         <div className="flex gap-2"><Input placeholder="Add a preferred location..." value={preferredLocationInput} onChange={(e) => setPreferredLocationInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addPreferredLocation(); } }} /><Button type="button" variant="secondary" onClick={addPreferredLocation}>Add</Button></div>
         <div className="flex flex-wrap gap-2 mt-2">
-          {formData.preferred_locations?.map((location) => (<Badge key={location} variant="outline" className="gap-1 pr-1">{location}<button type="button" onClick={() => removePreferredLocation(location)} className="ml-1 hover:text-destructive"><X className="w-3 h-3" /></button></Badge>))}
+          {formData.preferred_locations?.map((location) => (<Badge key={location} variant="outline" className="gap-1 pr-1">{location}<button type="button" onClick={() => removePreferredLocation(location)} aria-label={`Remove ${location}`} className="ml-1 hover:text-destructive"><X className="w-3 h-3" /></button></Badge>))}
         </div>
       </div>
       <Button type="submit" disabled={isLoading}>{isLoading ? 'Saving...' : 'Save Profile'}</Button>
