@@ -79,6 +79,7 @@ export function TailorView({
                             <Switch
                                 checked={showDiff}
                                 onCheckedChange={setShowDiff}
+                                aria-label="Show differences only"
                                 size="sm"
                             />
                         </div>
@@ -136,14 +137,14 @@ export function TailorView({
                             {diff.map((line, i) => {
                                 if (line.type === "added") {
                                     return (
-                                        <span key={i} className="text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30">
+                                        <span key={i} className="text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30" aria-label="Added line">
                                             + {line.text}
                                         </span>
                                     );
                                 }
                                 if (line.type === "removed") {
                                     return (
-                                        <span key={i} className="text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30">
+                                        <span key={i} className="text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30" aria-label="Removed line">
                                             - {line.text}
                                         </span>
                                     );
