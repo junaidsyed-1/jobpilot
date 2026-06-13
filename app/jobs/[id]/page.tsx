@@ -47,25 +47,35 @@ export default function JobDetailPage() {
 
             setJob(jobData);
 
-            const { data: scoreData } = await supabase
-                .from("job_scores")
-                .select("*")
-                .eq("job_id", jobId)
-                .eq("user_id", user.id)
-                .single();
+            try {
+                const { data: scoreData } = await supabase
+                    .from("job_scores")
+                    .select("*")
+                    .eq("job_id", jobId)
+                    .eq("user_id", user.id)
+                    .single();
 
-            if (scoreData) {
-                setScore(scoreData);
+                if (scoreData) {
+                    setScore(scoreData);
+                }
+            } catch (err) {
+                console.error("Failed to fetch job score:", err);
+                setError("Failed to load job score");
             }
 
-            const { data: materialsData } = await supabase
-                .from("application_materials")
-                .select("*")
-                .eq("application_id", jobId)
-                .single();
+            try {
+                const { data: materialsData } = await supabase
+                    .from("application_materials")
+                    .select("*")
+                    .eq("application_id", jobId)
+                    .single();
 
-            if (materialsData) {
-                setMaterials(materialsData);
+                if (materialsData) {
+                    setMaterials(materialsData);
+                }
+            } catch (err) {
+                console.error("Failed to fetch application materials:", err);
+                setError("Failed to load application materials");
             }
 
             setLoading(false);
