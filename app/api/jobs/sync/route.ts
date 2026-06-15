@@ -4,9 +4,16 @@ import { fetchGreenhouseJobs } from '@/lib/sources/greenhouse';
 import { fetchLeverJobs } from '@/lib/sources/lever';
 import type { JobSource } from '@/types/database';
 
-export async function POST() {
+export async function POST(request: Request) {
     try {
         const supabase = await createClient();
+        let requestedSourceId: string | null = null;
+        try {
+            const body = await request.json();
+            requestedSourceId = typeof body?.source_id === 'string' ? body.source_id : null;
+        } catch {
+            requestedSourceId = null;
+        }
 
         const { data: { user }, error: authError } = await supabase.auth.getUser();
 
@@ -14,11 +21,17 @@ export async function POST() {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        const { data: sources, error: sourcesError } = await supabase
+        let sourcesQuery = supabase
             .from('job_sources')
             .select('*')
             .eq('user_id', user.id)
             .eq('is_active', true);
+
+        if (requestedSourceId) {
+            sourcesQuery = sourcesQuery.eq('id', requestedSourceId);
+        }
+
+        const { data: sources, error: sourcesError } = await sourcesQuery;
 
         if (sourcesError) {
             return NextResponse.json({ error: 'Failed to fetch sources' }, { status: 500 });
@@ -35,12 +48,12 @@ export async function POST() {
             try {
                 let normalizedJobs: { source_job_id: string; company: string; title: string; location: string | null; description: string | null; job_url: string; department: string | null; employment_type: string | null }[] = [];
 
-                if (source.source_type === 'other' && source.source_url?.includes('greenhouse')) {
+                if (source.source_type === 'greenhouse' && source.source_url?.includes('greenhouse')) {
                     const token = extractGreenhouseToken(source.source_url);
                     if (token) {
                         normalizedJobs = await fetchGreenhouseJobs({ token });
                     }
-                } else if (source.source_type === 'other' && source.source_url?.includes('lever')) {
+                } else if (source.source_type === 'lever' && source.source_url?.includes('lever')) {
                     const board = extractLeverBoard(source.source_url);
                     if (board) {
                         normalizedJobs = await fetchLeverJobs({ board });
@@ -53,7 +66,7 @@ export async function POST() {
                         .select('id')
                         .eq('user_id', user.id)
                         .eq('source_job_id', job.source_job_id)
-                        .single();
+                        .maybeSingle();
 
                     if (existingJob) {
                         await supabase

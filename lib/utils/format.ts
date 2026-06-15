@@ -51,15 +51,13 @@ export function getPriorityLabel(priority: ApplicationPriority): string {
 
 export function getStatusLabel(status: ApplicationStatus): string {
     const labels: Record<ApplicationStatus, string> = {
-        wishlist: 'Wishlist',
+        saved: 'Saved',
+        ready_for_manual_apply: 'Ready for Manual Apply',
         applied: 'Applied',
-        screening: 'Screening',
-        interview: 'Interview',
+        interviewing: 'Interviewing',
         offer: 'Offer',
         rejected: 'Rejected',
-        withdrawn: 'Withdrawn',
-        accepted: 'Accepted',
-        declined: 'Declined',
+        archived: 'Archived',
     };
     return labels[status];
 }

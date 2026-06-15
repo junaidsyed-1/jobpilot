@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { Header } from '@/components/dashboard/header';
 import { ManualImportForm } from '@/components/sources/manual-import-form';
@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Briefcase, ChevronDown, ChevronUp, Link2, Linkedin } from 'lucide-react';
+import { Briefcase, ChevronDown, ChevronUp, Link2 } from 'lucide-react';
 import type { JobSource, JobSourceType } from '@/types/database';
 
 export default function SourcesPage() {
@@ -24,7 +24,7 @@ export default function SourcesPage() {
   const [isAddingGreenhouse, setIsAddingGreenhouse] = useState(false);
   const [isAddingLever, setIsAddingLever] = useState(false);
 
-  const fetchSources = async () => {
+  const fetchSources = useCallback(async () => {
     try {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
@@ -46,11 +46,11 @@ export default function SourcesPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [toast]);
 
   useEffect(() => {
     fetchSources();
-  }, []);
+  }, [fetchSources]);
 
   const handleAddGreenhouse = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,8 +78,8 @@ export default function SourcesPage() {
       setGreenhouseData({ boardToken: '', name: '' });
       setShowGreenhouseForm(false);
       fetchSources();
-    } catch (err: any) {
-      toast({ title: 'Error', description: err.message || 'Failed to add source', variant: 'destructive' });
+    } catch (err: unknown) {
+      toast({ title: 'Error', description: err instanceof Error ? err.message : 'Failed to add source', variant: 'destructive' });
     }
     setIsAddingGreenhouse(false);
   };
@@ -110,8 +110,8 @@ export default function SourcesPage() {
       setLeverData({ boardName: '', name: '' });
       setShowLeverForm(false);
       fetchSources();
-    } catch (err: any) {
-      toast({ title: 'Error', description: err.message || 'Failed to add source', variant: 'destructive' });
+    } catch (err: unknown) {
+      toast({ title: 'Error', description: err instanceof Error ? err.message : 'Failed to add source', variant: 'destructive' });
     }
     setIsAddingLever(false);
   };
@@ -129,14 +129,31 @@ export default function SourcesPage() {
   const handleSync = async (source: JobSource) => {
     setSyncingIds((prev) => new Set(prev).add(source.id));
     toast({ title: 'Info', description: `Syncing ${source.source_name}...` });
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    setSyncingIds((prev) => {
-      const next = new Set(prev);
-      next.delete(source.id);
-      return next;
-    });
-    toast({ title: 'Success', description: `${source.source_name} synced` });
-    fetchSources();
+    try {
+      const response = await fetch('/api/jobs/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source_id: source.id }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || 'Failed to sync source');
+      }
+      toast({ title: 'Success', description: `Synced ${result.synced ?? 0} jobs from ${source.source_name}` });
+      fetchSources();
+    } catch (err: unknown) {
+      toast({
+        title: 'Error',
+        description: err instanceof Error ? err.message : `Failed to sync ${source.source_name}`,
+        variant: 'destructive',
+      });
+    } finally {
+      setSyncingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(source.id);
+        return next;
+      });
+    }
   };
 
   return (
@@ -288,21 +305,6 @@ export default function SourcesPage() {
                     </Button>
                   </form>
                 )}
-
-                <Card className="bg-muted/50">
-                  <CardContent className="p-4">
-                    <div className="flex items-center gap-3">
-                      <Linkedin className="w-5 h-5 text-muted-foreground" />
-                      <div className="flex-1">
-                        <p className="font-medium">LinkedIn</p>
-                        <p className="text-sm text-muted-foreground">Coming soon</p>
-                      </div>
-                      <Button variant="secondary" size="sm" disabled>
-                        Connect
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
               </CardContent>
             </Card>
           </div>

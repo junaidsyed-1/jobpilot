@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
     Building2,
     MapPin,
@@ -17,15 +18,22 @@ import {
     Loader2,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScorePanel } from "./score-panel";
-import { Job, JobScore, ApplicationMaterial } from "@/types/database";
+import { Job, JobScore, ApplicationMaterial, TailoredResume } from "@/types/database";
+import { useToast } from "@/hooks/use-toast";
+import { scoreJob } from "@/app/actions/score-job";
+import { tailorResume } from "@/app/actions/tailor-resume";
+import { generateMaterials } from "@/app/actions/generate-materials";
+import { markJobApplied, skipJob } from "@/app/actions/job-actions";
 
 interface JobDetailProps {
     job: Job;
     score: JobScore | null;
     materials: ApplicationMaterial | null;
+    tailoredResume: TailoredResume | null;
+    onRefresh: () => Promise<void>;
 }
 
 function formatDate(dateString: string | null): string {
@@ -53,7 +61,9 @@ function getRemoteLabel(remote: string | null | undefined): string {
     }
 }
 
-export function JobDetail({ job, score, materials }: JobDetailProps) {
+export function JobDetail({ job, score, materials, tailoredResume, onRefresh }: JobDetailProps) {
+    const router = useRouter();
+    const { toast } = useToast();
     const [scoring, setScoring] = useState(false);
     const [tailoring, setTailoring] = useState(false);
     const [coverLetter, setCoverLetter] = useState(false);
@@ -62,37 +72,97 @@ export function JobDetail({ job, score, materials }: JobDetailProps) {
 
     const handleScoreJob = async () => {
         setScoring(true);
-        // TODO: Call server action
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        setScoring(false);
+        try {
+            const result = await scoreJob(job.id);
+            if (!result.success) throw new Error(result.error || "Failed to score job");
+            toast({ title: "Job scored", description: "Match score has been updated." });
+            await onRefresh();
+            router.refresh();
+        } catch (error) {
+            toast({
+                title: "Scoring failed",
+                description: error instanceof Error ? error.message : "Failed to score job",
+                variant: "destructive",
+            });
+        } finally {
+            setScoring(false);
+        }
     };
 
     const handleTailorResume = async () => {
         setTailoring(true);
-        // TODO: Call server action
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        setTailoring(false);
+        try {
+            const result = await tailorResume(job.id);
+            if (!result.success) throw new Error(result.error || "Failed to tailor resume");
+            toast({ title: "Resume tailored", description: "An honest job-specific resume preview is ready." });
+            await onRefresh();
+            router.refresh();
+        } catch (error) {
+            toast({
+                title: "Tailoring failed",
+                description: error instanceof Error ? error.message : "Failed to tailor resume",
+                variant: "destructive",
+            });
+        } finally {
+            setTailoring(false);
+        }
     };
 
     const handleGenerateCoverLetter = async () => {
         setCoverLetter(true);
-        // TODO: Call server action
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        setCoverLetter(false);
+        try {
+            const result = await generateMaterials(job.id);
+            if (!result.success) throw new Error(result.error || "Failed to generate materials");
+            toast({ title: "Materials generated", description: "Cover letter and application links are ready." });
+            await onRefresh();
+            router.refresh();
+        } catch (error) {
+            toast({
+                title: "Generation failed",
+                description: error instanceof Error ? error.message : "Failed to generate materials",
+                variant: "destructive",
+            });
+        } finally {
+            setCoverLetter(false);
+        }
     };
 
     const handleMarkApplied = async () => {
         setApplied(true);
-        // TODO: Call server action
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        setApplied(false);
+        try {
+            const result = await markJobApplied(job.id);
+            if (!result.success) throw new Error(result.error || "Failed to mark applied");
+            toast({ title: "Marked as applied", description: "Application tracker has been updated." });
+            await onRefresh();
+            router.refresh();
+        } catch (error) {
+            toast({
+                title: "Update failed",
+                description: error instanceof Error ? error.message : "Failed to mark applied",
+                variant: "destructive",
+            });
+        } finally {
+            setApplied(false);
+        }
     };
 
     const handleSkip = async () => {
         setSkipping(true);
-        // TODO: Call server action
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        setSkipping(false);
+        try {
+            const result = await skipJob(job.id);
+            if (!result.success) throw new Error(result.error || "Failed to archive job");
+            toast({ title: "Job archived", description: "This job has been moved out of your active list." });
+            await onRefresh();
+            router.refresh();
+        } catch (error) {
+            toast({
+                title: "Archive failed",
+                description: error instanceof Error ? error.message : "Failed to archive job",
+                variant: "destructive",
+            });
+        } finally {
+            setSkipping(false);
+        }
     };
 
     return (
@@ -148,16 +218,15 @@ export function JobDetail({ job, score, materials }: JobDetailProps) {
 
                         {job.job_url && (
                             <div className="pt-4 border-t">
-                                <Button variant="outline" size="sm" asChild>
-                                    <a
-                                        href={job.job_url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        <ExternalLink className="size-4 mr-2" />
-                                        View Original Job Posting
-                                    </a>
-                                </Button>
+                                <a
+                                    href={job.job_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                                >
+                                    <ExternalLink className="size-4 mr-2" />
+                                    View Original Job Posting
+                                </a>
                             </div>
                         )}
                     </CardContent>
@@ -169,10 +238,9 @@ export function JobDetail({ job, score, materials }: JobDetailProps) {
                             <CardTitle>Job Description</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div
-                                className="prose prose-sm max-w-none text-sm"
-                                dangerouslySetInnerHTML={{ __html: job.job_description }}
-                            />
+                            <div className="prose prose-sm max-w-none whitespace-pre-wrap text-sm">
+                                {job.job_description}
+                            </div>
                         </CardContent>
                     </Card>
                 )}
@@ -189,10 +257,9 @@ export function JobDetail({ job, score, materials }: JobDetailProps) {
                             {materials.cover_letter && (
                                 <div>
                                     <h4 className="text-sm font-medium mb-2">Cover Letter</h4>
-                                    <div
-                                        className="prose prose-sm max-w-none text-sm bg-muted/50 rounded-lg p-3"
-                                        dangerouslySetInnerHTML={{ __html: materials.cover_letter }}
-                                    />
+                                    <div className="prose prose-sm max-w-none whitespace-pre-wrap text-sm bg-muted/50 rounded-lg p-3">
+                                        {materials.cover_letter}
+                                    </div>
                                 </div>
                             )}
                             {materials.portfolio_url && (
@@ -250,6 +317,70 @@ export function JobDetail({ job, score, materials }: JobDetailProps) {
                                             </a>
                                         </div>
                                     ))}
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+                )}
+
+                {tailoredResume && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                                <FileText className="size-4" />
+                                Tailored Resume Preview
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-5">
+                            <div className="rounded-lg border border-border bg-muted/40 p-4 whitespace-pre-wrap text-sm leading-6">
+                                {tailoredResume.tailored_resume_text}
+                            </div>
+
+                            <div className="grid gap-4 md:grid-cols-3">
+                                <div className="space-y-2">
+                                    <h4 className="text-sm font-medium">Highlighted Skills</h4>
+                                    <div className="flex flex-wrap gap-2">
+                                        {tailoredResume.highlighted_skills.length > 0 ? (
+                                            tailoredResume.highlighted_skills.map((skill) => (
+                                                <Badge key={skill} variant="secondary">{skill}</Badge>
+                                            ))
+                                        ) : (
+                                            <p className="text-sm text-muted-foreground">None listed.</p>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="space-y-2">
+                                    <h4 className="text-sm font-medium">Matched Experience</h4>
+                                    {tailoredResume.matched_experience.length > 0 ? (
+                                        <ul className="space-y-1 text-sm text-muted-foreground">
+                                            {tailoredResume.matched_experience.map((item) => (
+                                                <li key={item}>{item}</li>
+                                            ))}
+                                        </ul>
+                                    ) : (
+                                        <p className="text-sm text-muted-foreground">None listed.</p>
+                                    )}
+                                </div>
+
+                                <div className="space-y-2">
+                                    <h4 className="text-sm font-medium">Gaps</h4>
+                                    {tailoredResume.gaps_identified.length > 0 ? (
+                                        <ul className="space-y-1 text-sm text-muted-foreground">
+                                            {tailoredResume.gaps_identified.map((gap) => (
+                                                <li key={gap}>{gap}</li>
+                                            ))}
+                                        </ul>
+                                    ) : (
+                                        <p className="text-sm text-muted-foreground">No gaps identified.</p>
+                                    )}
+                                </div>
+                            </div>
+
+                            {tailoredResume.honesty_notes && (
+                                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-100">
+                                    <span className="font-medium">Honesty notes: </span>
+                                    {tailoredResume.honesty_notes}
                                 </div>
                             )}
                         </CardContent>

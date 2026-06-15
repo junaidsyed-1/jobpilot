@@ -112,7 +112,6 @@ export function ApplicationForm({ onSuccess }: ApplicationFormProps) {
                 status: 'applied',
                 priority: 'medium',
                 salary_currency: 'USD',
-                last_status_update: new Date().toISOString(),
             });
 
             if (error) {
@@ -161,7 +160,7 @@ export function ApplicationForm({ onSuccess }: ApplicationFormProps) {
                         <Label htmlFor="job_id">Job *</Label>
                         <Select
                             value={formData.job_id}
-                            onValueChange={(value) => setFormData({ ...formData, job_id: value })}
+                            onValueChange={(value) => value && setFormData({ ...formData, job_id: value })}
                         >
                             <SelectTrigger id="job_id">
                                 <SelectValue placeholder={isLoadingJobs ? 'Loading jobs...' : 'Select a job'} />

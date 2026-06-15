@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { generateApplicationMaterials as aiGenerateMaterials } from '@/lib/ai/provider';
 import type { ApplicationMaterial } from '@/types/database';
 import type { ApplicationMaterials as AIMaterialsResult } from '@/types/ai';
+import { normalizeResume } from '@/lib/resume/normalize';
 
 interface GenerateMaterialsResult {
     success: boolean;
@@ -56,7 +57,7 @@ export async function generateMaterials(jobId: string): Promise<GenerateMaterial
         const aiResult = await aiGenerateMaterials({
             job,
             profile,
-            resume,
+            resume: normalizeResume(resume, user.id),
         });
 
         const { data: existingApplication } = await supabase
@@ -64,7 +65,7 @@ export async function generateMaterials(jobId: string): Promise<GenerateMaterial
             .select('id')
             .eq('user_id', user.id)
             .eq('job_id', jobId)
-            .single();
+            .maybeSingle();
 
         let applicationId = existingApplication?.id;
 
@@ -74,10 +75,9 @@ export async function generateMaterials(jobId: string): Promise<GenerateMaterial
                 .insert({
                     user_id: user.id,
                     job_id: jobId,
-                    status: 'wishlist',
+                    status: 'ready_for_manual_apply',
                     priority: 'medium',
                     salary_currency: job.salary_currency || 'USD',
-                    last_status_update: new Date().toISOString(),
                 })
                 .select()
                 .single();
@@ -92,7 +92,7 @@ export async function generateMaterials(jobId: string): Promise<GenerateMaterial
             return { success: false, error: 'Application ID not found' };
         }
 
-        const { error: upsertError } = await supabase
+        const { data: applicationMaterial, error: upsertError } = await supabase
             .from('application_materials')
             .upsert({
                 application_id: applicationId,
@@ -105,7 +105,9 @@ export async function generateMaterials(jobId: string): Promise<GenerateMaterial
                 additional_notes: aiResult.additional_notes,
             }, {
                 onConflict: 'application_id',
-            });
+            })
+            .select()
+            .single();
 
         if (upsertError) {
             return { success: false, error: 'Failed to save materials' };
@@ -114,13 +116,14 @@ export async function generateMaterials(jobId: string): Promise<GenerateMaterial
         const { error: updateError } = await supabase
             .from('jobs')
             .update({ job_status: 'ready_for_manual_apply' })
-            .eq('id', jobId);
+            .eq('id', jobId)
+            .eq('user_id', user.id);
 
         if (updateError) {
             return { success: false, error: 'Failed to update job status' };
         }
 
-        return { success: true, materials: aiResult };
+        return { success: true, materials: aiResult, applicationMaterial: applicationMaterial as ApplicationMaterial };
     } catch (error) {
         return {
             success: false,

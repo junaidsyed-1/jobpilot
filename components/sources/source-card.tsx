@@ -41,10 +41,14 @@ export function SourceCard({
     setIsToggling(true);
     try {
       const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('You must be signed in to update sources');
+
       const { error } = await supabase
         .from('job_sources')
         .update({ is_active: checked })
-        .eq('id', id);
+        .eq('id', id)
+        .eq('user_id', user.id);
 
       if (error) {
         toast({
@@ -63,11 +67,12 @@ export function SourceCard({
       console.error('Failed to update source:', err);
       toast({
         title: 'Error',
-        description: 'Failed to update source',
+        description: err instanceof Error ? err.message : 'Failed to update source',
         variant: 'destructive',
       });
+    } finally {
+      setIsToggling(false);
     }
-    setIsToggling(false);
   };
 
   const handleDelete = async () => {
@@ -76,7 +81,14 @@ export function SourceCard({
     setIsDeleting(true);
     try {
       const supabase = createClient();
-      const { error } = await supabase.from('job_sources').delete().eq('id', id);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('You must be signed in to delete sources');
+
+      const { error } = await supabase
+        .from('job_sources')
+        .delete()
+        .eq('id', id)
+        .eq('user_id', user.id);
 
       if (error) {
         toast({
@@ -95,7 +107,7 @@ export function SourceCard({
       console.error('Failed to delete source:', err);
       toast({
         title: 'Error',
-        description: 'Failed to delete source',
+        description: err instanceof Error ? err.message : 'Failed to delete source',
         variant: 'destructive',
       });
     } finally {
@@ -143,18 +155,16 @@ export function SourceCard({
               <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
               {syncing ? 'Syncing...' : 'Sync'}
             </Button>
-            {isManual && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleDelete}
-                disabled={isDeleting}
-                className="gap-1.5 text-destructive hover:text-destructive hover:bg-destructive/10"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                {isDeleting ? 'Deleting...' : 'Delete'}
-              </Button>
-            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleDelete}
+              disabled={isDeleting}
+              className="gap-1.5 text-destructive hover:text-destructive hover:bg-destructive/10"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              {isDeleting ? 'Deleting...' : 'Delete'}
+            </Button>
           </div>
         </div>
       </CardContent>

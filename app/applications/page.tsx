@@ -41,33 +41,33 @@ export default async function ApplicationsPage({
         );
     }
 
-    const { data: allEvents } = await supabase
-        .from('application_events')
-        .select('*')
-        .in(
-            'application_id',
-            (applications || []).map((a: Application) => a.id)
-        )
-        .order('event_date', { ascending: false });
+    const applicationIds = filteredApplications.map((application) => application.id);
+    const { data: allEvents } = applicationIds.length > 0
+        ? await supabase
+            .from('application_events')
+            .select('*')
+            .in('application_id', applicationIds)
+            .order('event_date', { ascending: false })
+        : { data: [] };
 
     const eventsByApplication = (allEvents || []).reduce((acc, event) => {
-        if (!acc[event.application_id]) {
-            acc[event.application_id] = [];
+        const appId = (event as ApplicationEvent).application_id;
+        if (!acc[appId]) {
+            acc[appId] = [];
         }
-        acc[event.application_id].push(event as ApplicationEvent);
+        acc[appId].push(event as ApplicationEvent);
         return acc;
     }, {} as Record<string, ApplicationEvent[]>);
 
     const statusOptions = [
         { value: 'all', label: 'All' },
+        { value: 'saved', label: 'Saved' },
+        { value: 'ready_for_manual_apply', label: 'Ready' },
         { value: 'applied', label: 'Applied' },
-        { value: 'screening', label: 'Screening' },
-        { value: 'interview', label: 'Interview' },
+        { value: 'interviewing', label: 'Interviewing' },
         { value: 'offer', label: 'Offer' },
         { value: 'rejected', label: 'Rejected' },
-        { value: 'withdrawn', label: 'Withdrawn' },
-        { value: 'accepted', label: 'Accepted' },
-        { value: 'declined', label: 'Declined' },
+        { value: 'archived', label: 'Archived' },
     ];
 
     return (

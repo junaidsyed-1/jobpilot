@@ -4,13 +4,15 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils/cn';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
-import { LayoutDashboard, Briefcase, Send, Settings, LogOut } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Send, Settings, LogOut, FileText, Link2 } from 'lucide-react';
 
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/jobs', label: 'Jobs', icon: Briefcase },
   { href: '/applications', label: 'Applications', icon: Send },
-  { href: '/settings', label: 'Settings', icon: Settings }
+  { href: '/settings/profile', label: 'Profile', icon: Settings },
+  { href: '/settings/resume', label: 'Resume', icon: FileText },
+  { href: '/settings/sources', label: 'Sources', icon: Link2 }
 ];
 
 export function Sidebar() {
@@ -24,7 +26,7 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="w-60 h-screen bg-background-secondary border-r border-border flex flex-col">
+    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-background-secondary md:flex">
       <div className="p-6">
         <Link href="/dashboard" className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center"><span className="text-white font-bold text-sm">JP</span></div>
@@ -34,7 +36,10 @@ export function Sidebar() {
       <nav className="flex-1 px-3">
         <ul className="space-y-1">
           {navItems.map((item) => {
-            const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
+            const cleanHref = item.href.split('?')[0];
+            const isActive = pathname
+              ? pathname === cleanHref || (cleanHref !== '/dashboard' && pathname.startsWith(cleanHref))
+              : false;
             return (
               <li key={item.href}>
                 <Link href={item.href} className={cn('flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors', isActive ? 'bg-accent/10 text-accent border-l-2 border-accent' : 'text-text-secondary hover:text-foreground hover:bg-background-card')}>

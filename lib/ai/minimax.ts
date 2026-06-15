@@ -98,6 +98,12 @@ Return a JSON object with:
 function buildTailorResumePrompt(input: TailorResumeInput): string {
     return `You are a resume tailoring AI. Customize this resume for the job.
 
+Honesty rules:
+- Only use facts present in the provided resume/profile.
+- Do not invent employers, titles, years, projects, certifications, degrees, metrics, tools, or skills.
+- If the job asks for something not supported by the resume, list it in gaps_identified.
+- Keep wording truthful and defensible.
+
 Job Title: ${input.job.job_title}
 Company: ${input.job.company_name}
 Description: ${input.job.job_description || 'Not available'}
@@ -113,7 +119,8 @@ Return a JSON object with:
 - tailored_resume_text (modified resume)
 - highlighted_skills (array of skills to emphasize)
 - matched_experience (array of relevant experience descriptions)
-- gaps_identified (array of areas that need more emphasis)`;
+- gaps_identified (array of areas missing or weak based on the resume)
+- honesty_notes (brief notes explaining any constraints or avoided claims)`;
 }
 
 function buildCoverLetterPrompt(input: GenerateMaterialsInput): string {

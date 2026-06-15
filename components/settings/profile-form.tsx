@@ -51,7 +51,11 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setIsLoading(false); return; }
-    const { error } = await supabase.from('profiles').upsert({ user_id: user.id, ...formData });
+    const { error } = await supabase.from('profiles').upsert({
+      ...formData,
+      id: user.id,
+      email: formData.email || user.email || '',
+    });
     if (error) { toast({ title: 'Error', description: error.message, variant: 'destructive' }); }
     else { toast({ title: 'Success', description: 'Profile updated successfully' }); router.refresh(); }
     setIsLoading(false);
@@ -71,7 +75,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
         <div className="space-y-2"><Label htmlFor="remote_preference">Remote Preference</Label>
           <Select value={formData.remote_preference || ''} onValueChange={(value) => setFormData({ ...formData, remote_preference: value as ProfileInput['remote_preference'] })}>
             <SelectTrigger><SelectValue placeholder="Select preference" /></SelectTrigger>
-            <SelectContent><SelectItem value="remote">Remote</SelectItem><SelectItem value="hybrid">Hybrid</SelectItem><SelectItem value="onsite">On-site</SelectItem><SelectItem value="no_preference">No Preference</SelectItem></SelectContent>
+            <SelectContent><SelectItem value="remote">Remote</SelectItem><SelectItem value="hybrid">Hybrid</SelectItem><SelectItem value="onsite">On-site</SelectItem><SelectItem value="flexible">Flexible</SelectItem></SelectContent>
           </Select>
         </div>
       </div>

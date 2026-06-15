@@ -50,7 +50,7 @@ export default function LoginPage() {
             {errors.password && <p className="text-sm text-error">{errors.password}</p>}
           </div>
           <Button type="submit" className="w-full" disabled={isLoading}>{isLoading ? 'Signing in...' : 'Sign In'}</Button>
-          <p className="text-center text-sm text-text-secondary">Don't have an account? <Link href="/register" className="text-accent hover:text-accent-hover">Sign up</Link></p>
+          <p className="text-center text-sm text-text-secondary">Don&apos;t have an account? <Link href="/register" className="text-accent hover:text-accent-hover">Sign up</Link></p>
         </form>
       </CardContent>
     </Card>

@@ -82,7 +82,8 @@ export async function scoreJob(jobId: string): Promise<ScoreJobResult> {
         const { error: updateError } = await supabase
             .from('jobs')
             .update({ job_status: 'scored' })
-            .eq('id', jobId);
+            .eq('id', jobId)
+            .eq('user_id', user.id);
 
         if (updateError) {
             return { success: false, error: 'Failed to update job status' };

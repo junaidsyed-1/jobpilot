@@ -1,7 +1,7 @@
 "use client";
 
 import Link from 'next/link';
-import { ExternalLink, ChevronRight } from 'lucide-react';
+import { ExternalLink, ChevronRight, FileText, Link2 } from 'lucide-react';
 import {
     Table,
     TableBody,
@@ -11,7 +11,8 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
+import { AddJobForm } from '@/components/jobs/add-job-form';
 import { JobWithScore, JOB_STATUS_LABELS, JOB_STATUS_COLORS } from '@/types/jobs';
 
 interface JobTableProps {
@@ -51,10 +52,10 @@ function getSourceLabel(source: string | null): string {
 export function JobTable({ jobs }: JobTableProps) {
     if (jobs.length === 0) {
         return (
-            <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-                <div className="bg-muted rounded-full p-4 mb-4">
+            <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-card/40 px-4 py-16 text-center">
+                <div className="mb-4 rounded-full bg-muted p-4">
                     <svg
-                        className="size-8 text-muted-foreground"
+                        className="h-8 w-8 text-muted-foreground"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -69,8 +70,19 @@ export function JobTable({ jobs }: JobTableProps) {
                 </div>
                 <h3 className="text-lg font-semibold text-foreground mb-1">No jobs found</h3>
                 <p className="text-sm text-muted-foreground max-w-sm">
-                    Try adjusting your filters or add new jobs to your collection.
+                    Add a role manually, connect a Greenhouse or Lever source, or add your resume so jobs can be scored and tailored.
                 </p>
+                <div className="mt-6 flex flex-wrap justify-center gap-2">
+                    <AddJobForm />
+                    <Link href="/settings/sources" className={buttonVariants({ variant: 'outline' })}>
+                        <Link2 className="h-4 w-4" />
+                        Configure Sources
+                    </Link>
+                    <Link href="/settings/resume" className={buttonVariants({ variant: 'outline' })}>
+                        <FileText className="h-4 w-4" />
+                        Add Resume
+                    </Link>
+                </div>
             </div>
         );
     }
@@ -100,7 +112,7 @@ export function JobTable({ jobs }: JobTableProps) {
                             </TableCell>
                             <TableCell>
                                 <Badge variant="outline">
-                                    {getSourceLabel(job.job_source_id)}
+                                    {getSourceLabel(job.source_id)}
                                 </Badge>
                             </TableCell>
                             <TableCell>
@@ -120,20 +132,20 @@ export function JobTable({ jobs }: JobTableProps) {
                             </TableCell>
                             <TableCell>
                                 <div className="flex items-center gap-1">
-                                    <Button variant="ghost" size="icon" className="size-8" asChild>
-                                        <a
-                                            href={job.job_url}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >
-                                            <ExternalLink className="size-4" />
-                                        </a>
-                                    </Button>
-                                    <Button variant="ghost" size="icon" className="size-8" asChild>
-                                        <Link href={`/jobs/${job.id}`}>
-                                            <ChevronRight className="size-4" />
-                                        </Link>
-                                    </Button>
+                                    <a
+                                        href={job.job_url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'size-8' })}
+                                    >
+                                        <ExternalLink className="size-4" />
+                                    </a>
+                                    <Link
+                                        href={`/jobs/${job.id}`}
+                                        className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'size-8' })}
+                                    >
+                                        <ChevronRight className="size-4" />
+                                    </Link>
                                 </div>
                             </TableCell>
                         </TableRow>

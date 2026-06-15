@@ -32,6 +32,7 @@ export interface ResumeTailoring {
     highlighted_skills: string[];
     matched_experience: string[];
     gaps_identified: string[];
+    honesty_notes: string | null;
 }
 
 export interface ApplicationMaterials {

@@ -2,12 +2,14 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { tailorResume as aiTailorResume } from '@/lib/ai/provider';
-import type { ResumeVersion } from '@/types/database';
+import type { ResumeVersion, TailoredResume } from '@/types/database';
 import type { ResumeTailoring } from '@/types/ai';
+import { normalizeResume } from '@/lib/resume/normalize';
 
 interface TailorResumeResult {
     success: boolean;
     tailoredResume?: ResumeTailoring;
+    storedTailoredResume?: TailoredResume;
     resumeVersion?: ResumeVersion;
     error?: string;
 }
@@ -56,7 +58,7 @@ export async function tailorResume(jobId: string): Promise<TailorResumeResult> {
         const aiResult = await aiTailorResume({
             job,
             profile,
-            resume,
+            resume: normalizeResume(resume, user.id),
         });
 
         const { data: existingVersions } = await supabase
@@ -90,10 +92,32 @@ export async function tailorResume(jobId: string): Promise<TailorResumeResult> {
             return { success: false, error: 'Failed to create resume version' };
         }
 
+        const { data: storedTailoredResume, error: tailoredInsertError } = await supabase
+            .from('tailored_resumes')
+            .upsert({
+                user_id: user.id,
+                job_id: jobId,
+                resume_profile_id: resume.id,
+                tailored_resume_text: aiResult.tailored_resume_text,
+                highlighted_skills: aiResult.highlighted_skills,
+                matched_experience: aiResult.matched_experience,
+                gaps_identified: aiResult.gaps_identified,
+                honesty_notes: aiResult.honesty_notes || null,
+            }, {
+                onConflict: 'job_id,user_id',
+            })
+            .select()
+            .single();
+
+        if (tailoredInsertError) {
+            return { success: false, error: 'Failed to save tailored resume' };
+        }
+
         const { error: updateError } = await supabase
             .from('jobs')
             .update({ job_status: 'resume_tailored' })
-            .eq('id', jobId);
+            .eq('id', jobId)
+            .eq('user_id', user.id);
 
         if (updateError) {
             return { success: false, error: 'Failed to update job status' };
@@ -102,6 +126,7 @@ export async function tailorResume(jobId: string): Promise<TailorResumeResult> {
         return {
             success: true,
             tailoredResume: aiResult,
+            storedTailoredResume: storedTailoredResume as TailoredResume,
             resumeVersion: newVersion as ResumeVersion,
         };
     } catch (error) {

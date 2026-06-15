@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Application, Job, ApplicationEvent } from '@/types/database';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Timeline } from '@/components/applications/timeline';
 import { cn } from '@/lib/utils';
@@ -23,15 +23,13 @@ interface ApplicationsListProps {
 }
 
 const STATUS_VARIANTS: Record<string, 'default' | 'secondary' | 'destructive' | 'outline' | 'ghost'> = {
-    wishlist: 'secondary',
+    saved: 'secondary',
+    ready_for_manual_apply: 'outline',
     applied: 'default',
-    screening: 'secondary',
-    interview: 'outline',
+    interviewing: 'outline',
     offer: 'default',
     rejected: 'destructive',
-    withdrawn: 'ghost',
-    accepted: 'default',
-    declined: 'destructive',
+    archived: 'ghost',
 };
 
 function formatDate(dateString: string | null): string {
@@ -55,7 +53,7 @@ export function ApplicationsList({
     const [expandedId, setExpandedId] = useState<string | null>(null);
 
     const handleStatusChange = (status: string) => {
-        const params = new URLSearchParams(searchParams.toString());
+        const params = new URLSearchParams(searchParams?.toString() || '');
         if (status === 'all') {
             params.delete('status');
         } else {
@@ -137,15 +135,12 @@ export function ApplicationsList({
                                                 {application.jobs?.job_title || 'Unknown Position'}
                                             </p>
                                         </div>
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            asChild
+                                        <Link
+                                            href={`/jobs/${application.job_id}`}
+                                            className={buttonVariants({ variant: 'ghost', size: 'sm' })}
                                         >
-                                            <Link href={`/jobs/${application.job_id}`}>
-                                                <ExternalLink className="size-4" />
-                                            </Link>
-                                        </Button>
+                                            <ExternalLink className="size-4" />
+                                        </Link>
                                     </div>
                                 </CardHeader>
                                 <CardContent className="space-y-3">

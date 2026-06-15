@@ -12,19 +12,33 @@ export interface JobFilters {
 }
 
 export const JOB_STATUS_LABELS: Record<string, string> = {
-    found: 'Found',
+    active: 'Active',
+    closed: 'Closed',
+    draft: 'Draft',
+    archived: 'Archived',
     scored: 'Scored',
-    needs_review: 'Needs Review',
-    ready_to_apply: 'Ready to Apply',
+    resume_tailored: 'Resume Tailored',
+    ready_for_manual_apply: 'Ready to Apply',
     applied: 'Applied',
-    skipped: 'Skipped',
+    rejected: 'Rejected',
+    interviewing: 'Interviewing',
+    offer: 'Offer',
+    declined: 'Declined',
 };
 
-export const JOB_STATUS_COLORS: Record<string, string> = {
-    found: 'secondary',
+type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline' | 'ghost';
+
+export const JOB_STATUS_COLORS: Record<string, BadgeVariant> = {
+    active: 'secondary',
+    closed: 'outline',
+    draft: 'outline',
+    archived: 'outline',
     scored: 'default',
-    needs_review: 'destructive',
-    ready_to_apply: 'default',
+    resume_tailored: 'secondary',
+    ready_for_manual_apply: 'default',
     applied: 'secondary',
-    skipped: 'outline',
+    rejected: 'destructive',
+    interviewing: 'default',
+    offer: 'default',
+    declined: 'outline',
 };

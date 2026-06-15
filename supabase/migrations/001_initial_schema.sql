@@ -32,9 +32,14 @@ CREATE TABLE resume_profiles (
     user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
     resume_title TEXT NOT NULL,
     resume_text TEXT NOT NULL,
+    profile_summary TEXT,
+    default_resume_text TEXT,
+    is_primary BOOLEAN DEFAULT false,
     skills JSONB DEFAULT '[]',
     experience JSONB DEFAULT '[]',
+    projects JSONB DEFAULT '[]',
     education JSONB DEFAULT '[]',
+    certifications JSONB DEFAULT '[]',
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -90,22 +95,8 @@ CREATE TABLE job_scores (
     culture_score DECIMAL(5, 2),
     location_score DECIMAL(5, 2),
     summary TEXT,
-    scored_at TIMESTAMPTZ DEFAULT NOW()
-);
-
--- Application materials table
-CREATE TABLE application_materials (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    application_id UUID NOT NULL REFERENCES applications(id) ON DELETE CASCADE,
-    cover_letter TEXT,
-    resume_version_id UUID REFERENCES resume_versions(id) ON DELETE SET NULL,
-    portfolio_url TEXT,
-    linkedin_url TEXT,
-    github_url TEXT,
-    other_links JSONB DEFAULT '[]',
-    additional_notes TEXT,
-    created_at TIMESTAMPTZ DEFAULT NOW(),
-    updated_at TIMESTAMPTZ DEFAULT NOW()
+    scored_at TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE(job_id, user_id)
 );
 
 -- Applications table
@@ -150,6 +141,21 @@ CREATE TABLE resume_versions (
     file_size INTEGER,
     is_primary BOOLEAN DEFAULT false,
     created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Application materials table
+CREATE TABLE application_materials (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    application_id UUID NOT NULL REFERENCES applications(id) ON DELETE CASCADE UNIQUE,
+    cover_letter TEXT,
+    resume_version_id UUID REFERENCES resume_versions(id) ON DELETE SET NULL,
+    portfolio_url TEXT,
+    linkedin_url TEXT,
+    github_url TEXT,
+    other_links JSONB DEFAULT '[]',
+    additional_notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- Enable RLS on all tables
@@ -374,6 +380,7 @@ CREATE INDEX idx_job_scores_job_id ON job_scores(job_id);
 CREATE INDEX idx_job_scores_user_id ON job_scores(user_id);
 
 CREATE INDEX idx_resume_profiles_user_id ON resume_profiles(user_id);
+CREATE UNIQUE INDEX idx_resume_profiles_one_primary_per_user ON resume_profiles(user_id) WHERE is_primary = true;
 CREATE INDEX idx_resume_versions_user_id ON resume_versions(user_id);
 CREATE INDEX idx_resume_versions_resume_profile_id ON resume_versions(resume_profile_id);
 

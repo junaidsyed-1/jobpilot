@@ -10,7 +10,11 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "hsl(var(--background))",
+        background: {
+          DEFAULT: "hsl(var(--background))",
+          secondary: "hsl(var(--muted))",
+          card: "hsl(var(--card))",
+        },
         border: "hsl(var(--border))",
         foreground: "hsl(var(--foreground))",
         muted: {
@@ -20,6 +24,10 @@ const config: Config = {
         accent: {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
+          hover: "hsl(var(--accent) / 0.82)",
+        },
+        text: {
+          secondary: "hsl(var(--muted-foreground))",
         },
         success: "hsl(var(--success))",
         warning: "hsl(var(--warning))",

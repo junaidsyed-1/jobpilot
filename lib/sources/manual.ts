@@ -31,7 +31,6 @@ export interface ManualJob {
     job_status: 'active';
     company_website: null;
     company_logo: null;
-    job_source_id: null;
     scraped_at: string;
 }
 
@@ -55,7 +54,6 @@ export function createManualJob(input: ManualJobInput): ManualJob {
         job_status: 'active',
         company_website: null,
         company_logo: null,
-        job_source_id: null,
         scraped_at: now,
     };
 }

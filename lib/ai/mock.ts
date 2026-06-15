@@ -22,6 +22,7 @@ function generateMockResumeTailoring(input: TailorResumeInput): ResumeTailoring 
         highlighted_skills: input.resume.skills.slice(0, 5),
         matched_experience: input.resume.experience.slice(0, 2).map(e => `${e.title} at ${e.company}`),
         gaps_identified: ['Missing years of experience', 'Different industry background'],
+        honesty_notes: 'Mock output: no unsupported claims should be added to the tailored resume.',
     };
 }
 

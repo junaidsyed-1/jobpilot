@@ -79,7 +79,7 @@ export function ManualImportForm({ onSuccess }: ManualImportFormProps) {
         location: formData.location || null,
         job_url: formData.job_url || '',
         job_description: formData.description || null,
-        job_source_id: null,
+        source_id: null,
         remote_preference: 'flexible',
         job_status: 'active',
         salary_min: null,
